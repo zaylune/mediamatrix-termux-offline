@@ -1,0 +1,604 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+WORKDIR="$HOME/MediaMatrix"
+ENC_REPO="aHR0cHM6Ly9naXRodWIuY29tL3pheWx1bmUvbWVkaWFtYXRyaXgtdGVybXV4LW9mZmxpbmUvcmF3L3JlZnMvaGVhZHMvbWFpbg=="
+REPO=$(printf '%s' "$ENC_REPO" | base64 -d 2>/dev/null)
+[ -z "$REPO" ] && echo "❌ Repo decode gagal" && exit 1
+
+LICENSE_FILE="$HOME/.mediamatrix_license"
+VERSION_FILE="$WORKDIR/.version"
+LOCAL_HASH_FILE="$WORKDIR/.hash"
+
+VERSION_URL="$REPO/version.txt"
+CHANGELOG_URL="$REPO/changelog.txt"
+CHANGELOG_LATEST_URL="$REPO/changelog_latest.txt"
+
+# =========================
+# LOAD VERSION
+# =========================
+VERSION="1.0"
+[ -f "$VERSION_FILE" ] && VERSION=$(cat "$VERSION_FILE")
+
+# =========================
+# SYSTEM CONFIG TEMA & WARNA
+# =========================
+LAYOUT_FILE="$WORKDIR/.theme_layout"
+COLOR_FILE="$WORKDIR/.theme_color"
+
+# Load konfigurasi bawaan jika file belum ada
+CURRENT_LAYOUT="minimalist"
+CURRENT_COLOR="cyan"
+[ -f "$LAYOUT_FILE" ] && CURRENT_LAYOUT=$(cat "$LAYOUT_FILE")
+[ -f "$COLOR_FILE" ] && CURRENT_COLOR=$(cat "$COLOR_FILE")
+
+RESET="\e[0m"
+
+# 1. ATUR PALET WARNA (Bisa dikombinasikan ke semua bentuk)
+
+# =========================
+# SYSTEM CONFIG VARIAN WARNA (SINGLE & MIX)
+# =========================
+COLOR_FILE="$WORKDIR/.theme_color"
+CURRENT_COLOR="cyan"
+[ -f "$COLOR_FILE" ] && CURRENT_COLOR=$(cat "$COLOR_FILE")
+
+RESET="\e[0m"
+
+# Kode Warna Dasar ANSI
+C_CYAN="\e[36m";    C_L_CYAN="\e[96m"
+C_GREEN="\e[32m";   C_L_GREEN="\e[92m"
+C_MAGENTA="\e[35m"; C_L_MAGENTA="\e[95m"
+C_YELLOW="\e[33m";  C_L_YELLOW="\e[93m"
+C_RED="\e[31m";     C_L_RED="\e[91m"
+C_BLUE="\e[34m";    C_L_BLUE="\e[94m"
+C_WHITE="\e[37m";   C_L_WHITE="\e[97m"
+
+case "$CURRENT_COLOR" in
+    # ─── VARIAN 1 WARNA (SINGLE) ───
+    "green")
+        PRIMARY="$C_GREEN"; ACCENT="$C_L_GREEN"; TEXT="$C_WHITE"; COLOR_NAME="Classic Green" ;;
+    "magenta")
+        PRIMARY="$C_MAGENTA"; ACCENT="$C_L_MAGENTA"; TEXT="$C_WHITE"; COLOR_NAME="Neon Magenta" ;;
+    "yellow")
+        PRIMARY="$C_YELLOW"; ACCENT="$C_L_YELLOW"; TEXT="$C_WHITE"; COLOR_NAME="Luxury Yellow" ;;
+    "red")
+        PRIMARY="$C_RED"; ACCENT="$C_L_RED"; TEXT="$C_WHITE"; COLOR_NAME="Flame Red" ;;
+    "blue")
+        PRIMARY="$C_BLUE"; ACCENT="$C_L_BLUE"; TEXT="$C_WHITE"; COLOR_NAME="Deep Blue" ;;
+        
+    # ─── VARIAN CAMPURAN (MIX/GRADIENT) ───
+    "mix_cyber")
+        PRIMARY="$C_CYAN"; ACCENT="$C_L_MAGENTA"; TEXT="$C_L_WHITE"; COLOR_NAME="Mix: Cyberpunk (Cyan x Magenta)" ;;
+    "mix_toxic")
+        PRIMARY="$C_GREEN"; ACCENT="$C_L_YELLOW"; TEXT="$C_L_GREEN"; COLOR_NAME="Mix: Toxic (Green x Yellow)" ;;
+    "mix_lava")
+        PRIMARY="$C_RED"; ACCENT="$C_L_YELLOW"; TEXT="$C_L_WHITE"; COLOR_NAME="Mix: Lava (Red x Yellow)" ;;
+    "mix_royal")
+        PRIMARY="$C_BLUE"; ACCENT="$C_L_MAGENTA"; TEXT="$C_L_CYAN"; COLOR_NAME="Mix: Royal (Blue x Magenta)" ;;
+    "mix_ice")
+        PRIMARY="$C_BLUE"; ACCENT="$C_L_CYAN"; TEXT="$C_L_WHITE"; COLOR_NAME="Mix: Ice Frost (Blue x Cyan)" ;;
+        
+    *) # Default Single Cyan
+        PRIMARY="$C_CYAN"; ACCENT="$C_L_CYAN"; TEXT="$C_WHITE"; COLOR_NAME="Electric Cyan" ;;
+esac
+
+GREEN="\e[32m"
+YELLOW="\e[33m"
+RED="\e[31m"
+
+# 2. ATUR BENTUK DESAIN MENU
+case "$CURRENT_LAYOUT" in
+    "cyberpunk")
+        LAYOUT_NAME="Cyberpunk ASCII"
+        render_layout() {
+            echo -e "${GREEN}┌────────────────────────────────────────────────────────┐${RESET}"
+            echo -e "${GREEN}│ STATUS : $RESET$LICENSE_INFO ${GREEN}│${RESET}"
+            echo -e "${GREEN}└────────────────────────────────────────────────────────┘${RESET}"
+            echo ""
+            echo -e "${PRIMARY}      __  ___          ___       __  ___atrix           ${RESET}"
+            echo -e "${PRIMARY}     /  |/  /__  ___  / _ \___ _/  |/  /__ ___          ${RESET}"
+            echo -e "${PRIMARY}    / /|_/ / _ \/ _ \/ // / _ \`/ /|_/ / _ \\\` _ \\         ${RESET}"
+            echo -e "${PRIMARY}   /_/  /_/\___/\___/____/\_,_/_/  /_/\___/_//_/         ${RESET}"
+            echo ""
+            echo -e "  👤 ${YELLOW}Author${RESET} : Asep Rianto        📱 ${YELLOW}Device${RESET} : ${DEVICE_DISPLAY:-Unknown}"
+            echo -e "${PRIMARY}──────────────────────────────────────────────────────────${RESET}"
+            echo -e "  ${ACCENT}[1]${RESET} ${TEXT}AudioMatrix Pro${RESET}      ${ACCENT}[6]${RESET} ${TEXT}PongMatrix Pro${RESET}"
+            echo -e "  ${ACCENT}[2]${RESET} ${TEXT}VideoMatrix Pro${RESET}      ${ACCENT}[7]${RESET} ${TEXT}Kelola License${RESET}"
+            echo -e "  ${ACCENT}[3]${RESET} ${TEXT}FetchMatrix Pro${RESET}      ${ACCENT}[8]${RESET} ${TEXT}Lihat Changelog${RESET}"
+            echo -e "  ${ACCENT}[4]${RESET} ${TEXT}LoopMatrix Pro${RESET}       ${ACCENT}[9]${RESET} ${TEXT}Cek Pembaruan${RESET}"
+            echo -e "  ${ACCENT}[5]${RESET} ${TEXT}StreamMatrix Pro${RESET}     ${ACCENT}[10]${RESET} ${TEXT}Custom Tema & Warna${RESET}"
+            echo -e "${PRIMARY}──────────────────────────────────────────────────────────${RESET}"
+            echo -e "  ${RED}[0] Keluar Aplikasi${RESET}"
+            echo -e "${PRIMARY}──────────────────────────────────────────────────────────${RESET}"
+        }
+        ;;
+    "box_close")
+        LAYOUT_NAME="Classic Closed Box"
+        render_layout() {
+            echo -e "${PRIMARY}╔════════════════════════════════════════════════════════╗${RESET}"
+            echo -e "${PRIMARY}║ 🟢 STATUS : $RESET$LICENSE_INFO ${PRIMARY}║${RESET}"
+            echo -e "${PRIMARY}╠════════════════════════════════════════════════════════╣${RESET}"
+            echo -e "${PRIMARY}║                MEDIAMATRIX SUITE PRO                   ║${RESET}"
+            echo -e "${PRIMARY}║             ${TEXT}Warna: $COLOR_NAME | Desain: $LAYOUT_NAME${PRIMARY}           ║${RESET}"
+            echo -e "${PRIMARY}╠════════════════════════════════════════════════════════╣${RESET}"
+            echo -e "${PRIMARY}║ 👤 Dev: Asep Rianto                                    ║${RESET}"
+            echo -e "${PRIMARY}║ 📱 Dev: ${DEVICE_DISPLAY:-Unknown}                      ║${RESET}"
+            echo -e "${PRIMARY}╠════════════════════════════════════════════════════════╣${RESET}"
+            echo -e "${PRIMARY}║  ${ACCENT}[1]${PRIMARY} AudioMatrix Pro      ${ACCENT}[6]${PRIMARY} PongMatrix Pro      ║${RESET}"
+            echo -e "${PRIMARY}║  ${ACCENT}[2]${PRIMARY} VideoMatrix Pro      ${ACCENT}[7]${PRIMARY} Kelola License      ║${RESET}"
+            echo -e "${PRIMARY}║  ${ACCENT}[3]${PRIMARY} FetchMatrix Pro      ${ACCENT}[8]${PRIMARY} Lihat Changelog     ║${RESET}"
+            echo -e "${PRIMARY}║  ${ACCENT}[4]${PRIMARY} LoopMatrix Pro       ${ACCENT}[9]${PRIMARY} Cek Pembaruan       ║${RESET}"
+            echo -e "${PRIMARY}║  ${ACCENT}[5]${PRIMARY} StreamMatrix Pro     ${ACCENT}[10]${PRIMARY} Custom Tema & Warna ║${RESET}"
+            echo -e "${PRIMARY}╠════════════════════════════════════════════════════════╣${RESET}"
+            echo -e "${PRIMARY}║  ${RED}[0] Keluar Aplikasi${PRIMARY}                                   ║${RESET}"
+            echo -e "${PRIMARY}╚════════════════════════════════════════════════════════╝${RESET}"
+        }
+        ;;
+    "retro_thick")
+        LAYOUT_NAME="Retro Thick Border"
+        render_layout() {
+            echo -e "${PRIMARY}▛▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▜${RESET}"
+            echo -e "${PRIMARY}▌${GREEN} ● $RESET$LICENSE_INFO ${PRIMARY}▐${RESET}"
+            echo -e "${PRIMARY}▙▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▟${RESET}"
+            echo ""
+            echo -e " 🖥️  ${TEXT}MEDIAMATRIX SUITE PRO${RESET} (v${VERSION})"
+            echo -e " 👤 ${TEXT}Dev:${RESET} Asep Rianto    📱 ${TEXT}Dev:${RESET} ${DEVICE_DISPLAY:-Unknown}"
+            echo -e "${PRIMARY}■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■${RESET}"
+            echo -e "  ${ACCENT}❲1❳${RESET} AudioMatrix Pro      ${ACCENT}❲6❳${RESET} PongMatrix Pro"
+            echo -e "  ${ACCENT}❲2❳${RESET} VideoMatrix Pro      ${ACCENT}❲7❳${RESET} Kelola License"
+            echo -e "  ${ACCENT}❲3❳${RESET} FetchMatrix Pro      ${ACCENT}❲8❳${RESET} Lihat Changelog"
+            echo -e "  ${ACCENT}❲4❳${RESET} LoopMatrix Pro       ${ACCENT}❲9❳${RESET} Cek Pembaruan"
+            echo -e "  ${ACCENT}❲5❳${RESET} StreamMatrix Pro     ${ACCENT}❲10❳${RESET} Custom Tema & Warna"
+            echo -e "${PRIMARY}■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■${RESET}"
+            echo -e "  ${RED}❲0❳ Keluar Aplikasi${RESET}"
+            echo -e "${PRIMARY}▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀${RESET}"
+        }
+        ;;
+    "ultra_clean")
+        LAYOUT_NAME="Ultra Clean Light"
+        render_layout() {
+            echo -e "  ${GREEN}✓${RESET} $LICENSE_INFO"
+            echo ""
+            echo -e "  ${TEXT}M E D I A M A T R I X   S U I T E   P R O${RESET}"
+            echo -e "  ${TEXT}─────────────────────────────────────────${RESET}"
+            echo -e "  ${TEXT}User:${RESET} Asep Rianto  ${TEXT}|  Device:${RESET} ${DEVICE_DISPLAY:-Unknown}"
+            echo ""
+            echo -e "  ${ACCENT}01.${RESET} AudioMatrix Pro       ${ACCENT}06.${RESET} PongMatrix Pro"
+            echo -e "  ${ACCENT}02.${RESET} VideoMatrix Pro       ${ACCENT}07.${RESET} Kelola License"
+            echo -e "  ${ACCENT}03.${RESET} FetchMatrix Pro       ${ACCENT}08.${RESET} Lihat Changelog"
+            echo -e "  ${ACCENT}04.${RESET} LoopMatrix Pro        ${ACCENT}09.${RESET} Cek Pembaruan"
+            echo -e "  ${ACCENT}05.${RESET} StreamMatrix Pro      ${ACCENT}10.${RESET} Custom Tema & Warna"
+            echo ""
+            echo -e "  ${RED}00. Keluar Aplikasi${RESET}"
+            echo ""
+        }
+        ;;
+    "modern_future")
+        LAYOUT_NAME="Modern Future HUD"
+        render_layout() {
+            echo -e "  ${PRIMARY}◢◤${RESET} ${TEXT}MEDIAMATRIX SUITE PRO${RESET} ${PRIMARY}◢◤${RESET}"
+            echo -e "  ${PRIMARY}📡 STATUS :$RESET $LICENSE_INFO"
+            echo -e "  ${PRIMARY}👥 USER   :$RESET Asep Rianto   ${PRIMARY}📱 COMP :$RESET ${DEVICE_DISPLAY:-Unknown}"
+            echo -e "  ${PRIMARY}📶────────────────────────────────────────────────────🎰${RESET}"
+            echo -e "  ${PRIMARY}│${RESET} ${ACCENT}◌ 1 ◌${RESET} AudioMatrix Pro      ${PRIMARY}│${RESET} ${ACCENT}◌ 6 ◌${RESET} PongMatrix Pro"
+            echo -e "  ${PRIMARY}│${RESET} ${ACCENT}◌ 2 ◌${RESET} VideoMatrix Pro      ${PRIMARY}│${RESET} ${ACCENT}◌ 7 ◌${RESET} Kelola License"
+            echo -e "  ${PRIMARY}│${RESET} ${ACCENT}◌ 3 ◌${RESET} FetchMatrix Pro      ${PRIMARY}│${RESET} ${ACCENT}◌ 8 ◌${RESET} Lihat Changelog"
+            echo -e "  ${PRIMARY}│${RESET} ${ACCENT}◌ 4 ◌${RESET} LoopMatrix Pro       ${PRIMARY}│${RESET} ${ACCENT}◌ 9 ◌${RESET} Cek Pembaruan"
+            echo -e "  ${PRIMARY}│${RESET} ${ACCENT}◌ 5 ◌${RESET} StreamMatrix Pro     ${PRIMARY}│${RESET} ${ACCENT}◌ 10 ◌${RESET} Custom Tema & Warna"
+            echo -e "  ${PRIMARY}📶────────────────────────────────────────────────────🎰${RESET}"
+            echo -e "  ${RED}❌ [0] Keluar Aplikasi${RESET}"
+        }
+        ;;
+    "classic_roman")
+        LAYOUT_NAME="Classic Roman Pillar"
+        render_layout() {
+            echo -e "${PRIMARY}🏛️  ====================================================== 🏛️${RESET}"
+            echo -e "  📜 STATUS : $LICENSE_INFO"
+            echo -e "  👑 OWNER  : Asep Rianto  |  🔮 DEVICE : ${DEVICE_DISPLAY:-Unknown}"
+            echo -e "${PRIMARY}🏛️  ------------------------------------------------------ 🏛️${RESET}"
+            echo -e "  ${ACCENT}Ⅰ.${RESET} AudioMatrix Pro        ${ACCENT}Ⅵ.${RESET} PongMatrix Pro"
+            echo -e "  ${ACCENT}Ⅱ.${RESET} VideoMatrix Pro        ${ACCENT}Ⅶ.${RESET} Kelola License"
+            echo -e "  ${ACCENT}Ⅲ.${RESET} FetchMatrix Pro        ${ACCENT}Ⅷ.${RESET} Lihat Changelog"
+            echo -e "  ${ACCENT}Ⅳ.${RESET} LoopMatrix Pro         ${ACCENT}Ⅸ.${RESET} Cek Pembaruan"
+            echo -e "  ${ACCENT}Ⅴ.${RESET} StreamMatrix Pro       ${ACCENT}Ⅹ.${RESET} Custom Tema & Warna"
+            echo -e "${PRIMARY}🏛️  ====================================================== 🏛️${RESET}"
+            echo -e "  ${RED}Ⓞ. Keluar Aplikasi${RESET}"
+        }
+        ;;
+    "hacker_monitor")
+        LAYOUT_NAME="Hacker Monitor Info"
+        render_layout() {
+            echo -e "${PRIMARY}[ MONITOR SYSTEM V.${VERSION} ]${RESET}----------------------------------"
+            echo -e " STATUS  >> $LICENSE_INFO"
+            echo -e " KONTROL >> Dev: Asep Rianto // Host: ${DEVICE_DISPLAY:-Unknown}"
+            echo -e "${PRIMARY}--------------------------------------------------------${RESET}"
+            echo -e " ${ACCENT}├─▶ [1]${RESET} AudioMatrix Pro      ${ACCENT}├─▶ [6]${RESET} PongMatrix Pro"
+            echo -e " ${ACCENT}├─▶ [2]${RESET} VideoMatrix Pro      ${ACCENT}├─▶ [7]${RESET} Kelola License"
+            echo -e " ${ACCENT}├─▶ [3]${RESET} FetchMatrix Pro      ${ACCENT}├─▶ [8]${RESET} Lihat Changelog"
+            echo -e " ${ACCENT}├─▶ [4]${RESET} LoopMatrix Pro       ${ACCENT}├─▶ [9]${RESET} Cek Pembaruan"
+            echo -e " ${ACCENT}└─▶ [5]${RESET} StreamMatrix Pro     ${ACCENT}└─▶ [10]${RESET} Custom Tema"
+            echo -e "${PRIMARY}--------------------------------------------------------${RESET}"
+            echo -e " ${RED}✖  [0] DISCONNECT SYSTEM${RESET}"
+        }
+        ;;
+    *) # Minimalist
+        LAYOUT_NAME="Minimalist Elegant"
+        render_layout() {
+            echo -e "${GREEN}● $LICENSE_INFO${RESET}"
+            echo -e "${PRIMARY}========================================================${RESET}"
+            echo -e "                 ${TEXT}MEDIAMATRIX SUITE PRO${RESET}              "
+            echo -e "      ${TEXT}Desain:${RESET} ${YELLOW}$LAYOUT_NAME${RESET} ${TEXT}| Warna:${RESET} ${YELLOW}$COLOR_NAME${RESET}"
+            echo -e "${PRIMARY}========================================================${RESET}"
+            echo -e " 👤 Developer : Asep Rianto"
+            echo -e " 📱 Perangkat  : ${DEVICE_DISPLAY:-Unknown}"
+            echo -e "${PRIMARY}--------------------------------------------------------${RESET}"
+            echo -e "  ${ACCENT}[1]${RESET} AudioMatrix Pro      ${ACCENT}[6]${RESET} PongMatrix Pro"
+            echo -e "  ${ACCENT}[2]${RESET} VideoMatrix Pro      ${ACCENT}[7]${RESET} Kelola License"
+            echo -e "  ${ACCENT}[3]${RESET} FetchMatrix Pro      ${ACCENT}[8]${RESET} Lihat Changelog"
+            echo -e "  ${ACCENT}[4]${RESET} LoopMatrix Pro       ${ACCENT}[9]${RESET} Cek Pembaruan"
+            echo -e "  ${ACCENT}[5]${RESET} StreamMatrix Pro     ${ACCENT}[10]${RESET} Custom Tema & Warna"
+            echo -e "${PRIMARY}--------------------------------------------------------${RESET}"
+            echo -e "  ${RED}[0] Keluar Aplikasi${RESET}"
+            echo -e "${PRIMARY}========================================================${RESET}"
+        }
+        ;;
+esac
+
+# =========================
+# LICENSE SYSTEM (FINAL - OFFLINE SHC)
+# =========================
+validate_license() {
+    if [ ! -f "$LICENSE_FILE" ]; then
+        echo "❌ License tidak ditemukan! Silakan jalankan installer ulang."
+        return 1
+    fi
+
+# 1. Ekstrak data dengan cara mengeksekusi biner lisensi secara tersembunyi
+    eval "$("$LICENSE_FILE")"
+
+    # 2. Pembuatan Sidik Jari Perangkat Fisik (Fingerprint)
+    MODEL=$(getprop ro.product.model 2>/dev/null | tr -d '[:space:]')
+    BRAND=$(getprop ro.product.brand 2>/dev/null | tr -d '[:space:]')
+    NET_ID=$(getprop net.hostname 2>/dev/null | cut -d'-' -f2)
+    if [ -z "$NET_ID" ]; then
+        NET_ID=$(whoami)
+    fi
+    RAW_ID="${BRAND}-${MODEL}-${NET_ID}"
+    DEVICE_ID=$(echo -n "$RAW_ID" | md5sum | cut -c1-8 | tr '[:lower:]' '[:upper:]')
+    DEVICE_DISPLAY="${BRAND} ${MODEL} (${DEVICE_ID})"
+
+    # 3. Kunci Keamanan Anti-Cloning (Cegah Copy-Paste File)
+    if [ "$REG_DEVICE" != "$DEVICE_ID" ]; then
+        clear
+        echo "⛔ File lisensi ini milik perangkat lain!"
+        rm -f "$LICENSE_FILE"
+        echo "👉 File ilegal dihapus otomatis. Jalankan installer ulang."
+        exit 1
+    fi
+
+    # 4. Validasi Status Aktif
+    if [ "$STATUS" != "active" ]; then
+        echo "🚫 License tidak aktif / telah dicabut!"
+        rm -f "$LICENSE_FILE"
+        exit 1
+    fi
+
+# 5. Validasi Tanggal Expired & Hitung Sisa Hari
+    NOW_SEC=$(date +%s)
+    if [[ "$EXPIRY" != "lifetime" ]]; then
+        EXP_SEC=$(date -d "$EXPIRY" +%s 2>/dev/null)
+        if [ -z "$EXP_SEC" ] || [ "$NOW_SEC" -gt "$EXP_SEC" ]; then
+            clear
+            echo "⛔ Masa aktif lisensi kamu sudah habis ($EXPIRY)"
+            rm -f "$LICENSE_FILE"
+            echo "♻️ Lisensi lama dihapus. Silakan jalankan 'bash install.sh' untuk perpanjang."
+            exit 1
+        fi
+        
+        # Rumus menghitung sisa hari
+        DAYS_LEFT=$(( (EXP_SEC - NOW_SEC) / 86400 ))
+    fi
+
+    # 6. Atur tampilan informasi di menu utama
+    if [[ "$EXPIRY" == "lifetime" ]]; then
+        LICENSE_INFO="🔓 Lifetime License | ⏳ Akses Seumur Hidup ♾"
+    else
+        LICENSE_INFO="🔓 License OK | Exp: $EXPIRY | ⏳ $DAYS_LEFT hari"
+    fi
+
+    return 0
+}
+
+# =========================
+# AUTO UPDATE (BERSIH DARI BUG SITASI)
+# =========================
+check_update() {
+    echo ""
+    echo "🔍 Mengecek update..."
+
+    latest=$(curl -s "$REPO/version.txt")
+
+    echo ""
+    echo "📦 Versi lokal : $VERSION"
+    echo "🌐 Versi terbaru: $latest"
+
+    if [ "$latest" != "$VERSION" ]; then
+        echo -e "${YELLOW}⚠️ Update tersedia!${RESET}"
+
+        echo ""
+        echo "========== UPDATE TERBARU =========="
+        curl -fsSL "$CHANGELOG_LATEST_URL"
+        echo "==============================="
+        echo ""
+
+        read -p "Update sekarang? (y/n): " confirm
+
+        if [[ $confirm =~ ^[Yy]$ ]]; then
+            echo "⬇️ Mengupdate & Mengenkripsi Semua Modul..."
+            cd "$WORKDIR" || exit 
+
+            # 1. Jalankan Pembaruan Launcher Utama (matrix)
+            curl -fLo .matrix_raw "$REPO/matrix" 
+            shc -f .matrix_raw -o matrix
+            rm -f .matrix_raw .matrix_raw.x.c
+            chmod +x matrix
+
+            # 2. Jalankan Pembaruan Semua Sub-Modul Terenkripsi Secara Aman (_raw)
+            for modul in audio video yt loop live pong; do
+                echo "🔄 Mengupdate modul: $modul..."
+                curl -fLo ".${modul}_raw" "$REPO/$modul" 2>/dev/null
+                sed -i 's/\r$//' ".${modul}_raw"
+                shc -f ".${modul}_raw" -o ".$modul"
+                rm -f ".${modul}_raw" ".${modul}_raw.x.c"
+                chmod +x ".$modul"
+            done
+
+            echo "$latest" > "$VERSION_FILE"
+            echo -e "${GREEN}✅ Update & Enkripsi semua modul selesai${RESET}"
+            echo "🔁 Jalankan ulang: matrix"
+            exit 0
+        fi
+    else
+        echo -e "${GREEN}✅ Sudah versi terbaru${RESET}"
+    fi
+}
+
+view_changelog() {
+
+    clear
+
+    echo "========== CHANGELOG =========="
+    echo ""
+
+    curl -fsSL "$CHANGELOG_URL"
+
+    echo ""
+}
+
+# =========================
+# START SYSTEM
+# =========================
+if ! validate_license; then
+    echo "❌ License tidak valid"
+    exit 1
+fi
+
+# =========================
+# MENU
+# =========================
+draw_menu() {
+    clear
+    render_layout
+}
+
+# =========================
+# LOOP
+# =========================
+while true; do
+    if ! validate_license; then
+        sleep 1
+        continue
+    fi
+
+    draw_menu
+    echo ""
+    read -p "Pilih menu: " menu
+
+    case $menu in
+        1)
+            clear
+            if [ -f "$WORKDIR/.audio" ]; then
+                "$WORKDIR/.audio"
+            else
+                echo "❌ Modul tidak ditemukan. Silakan cek pembaruan."
+                read -p "ENTER..."
+            fi
+            ;;
+        2)
+            clear
+            if [ -f "$WORKDIR/.video" ]; then
+                "$WORKDIR/.video"
+            else
+                echo "❌ Modul tidak ditemukan. Silakan cek pembaruan."
+                read -p "ENTER..."
+            fi
+            ;;
+        3)
+            clear
+            if [ -f "$WORKDIR/.yt" ]; then
+                "$WORKDIR/.yt"
+            else
+                echo "❌ Modul tidak ditemukan. Silakan cek pembaruan."
+                read -p "ENTER..."
+            fi
+            ;;
+        4)
+            clear
+            if [ -f "$WORKDIR/.loop" ]; then
+                "$WORKDIR/.loop"
+            else
+                echo "❌ Modul tidak ditemukan. Silakan cek pembaruan."
+                read -p "ENTER..."
+            fi
+            ;;
+        5)
+            clear
+            if [ -f "$WORKDIR/.live" ]; then
+                "$WORKDIR/.live"
+            else
+                echo "❌ Modul tidak ditemukan. Silakan cek pembaruan."
+                read -p "ENTER..."
+            fi
+            ;;
+        6)
+            clear
+            TMP_RAW="$WORKDIR/.pong_raw"
+            clear
+            if [ -f "$WORKDIR/.pong" ]; then
+                "$WORKDIR/.pong"
+            else
+                echo "❌ Modul tidak ditemukan. Silakan cek pembaruan."
+                read -p "ENTER..."
+            fi
+            ;;
+        7)
+            clear
+            # Ambil key dari variabel yang sudah di-load
+    CURRENT_KEY="$USER_KEY"
+            
+            echo "========================================="
+            echo "         INFORMASI LISENSI KAMU          "
+            echo "========================================="
+            echo "🔑 License Key : ${CURRENT_KEY:-Kosong}"
+            echo "⏳ Expiry      : ${EXPIRY:-Tidak diketahui}"
+            echo "🟢 Status      : ${STATUS:-Tidak aktif}"
+            echo "📱 Device ID   : ${DEVICE_ID:-Belum terdaftar}"
+            echo "========================================="
+            echo "⚙️ PILIHAN MANAJEMEN:"
+            echo "1) Hapus Lisensi (Logout dari HP ini)"
+            echo "0) Kembali ke Menu Utama"
+            echo "========================================="
+            echo ""
+            read -p "Pilihan Kamu [0-1]: " LIC_CHOOSE
+
+            case $LIC_CHOOSE in
+                1)
+                    clear
+                    echo "♻️ Menghapus License..."
+                    rm -f "$LICENSE_FILE"
+                    echo "✅ License berhasil dihapus dari HP ini."
+                    echo "🔁 Silakan jalankan installer jika ingin login dengan lisensi baru."
+                    exit 0
+                    ;;
+                0)
+                    ;;
+                *)
+                    echo "❌ Pilihan tidak valid"
+                    sleep 1
+                    ;;
+            esac
+            ;;
+        8)
+            view_changelog
+            read -p "ENTER untuk kembali..."
+            ;;
+        9)
+            check_update
+            echo ""
+            read -p "ENTER untuk kembali..."
+            ;;
+        10)
+            while true; do
+                clear
+                echo -e "${PRIMARY}=========================================${RESET}"
+                echo -e "       🎨 DASHBOARD KUSTOMISASI TEMA      "
+                echo -e "${PRIMARY}=========================================${RESET}"
+                echo -e " 🖼️  Desain Aktif : ${YELLOW}$LAYOUT_NAME${RESET}"
+                echo -e " 🎨 Warna Aktif  : ${PRIMARY}$COLOR_NAME${RESET}"
+                echo -e "${PRIMARY}-----------------------------------------${RESET}"
+                echo -e " 1) 🖼️  Ganti Bentuk / Desain Layout"
+                echo -e " 2) 🎨 Ganti Varian Warna Menu"
+                echo -e " 0) ⬅️ Kembali ke Menu Utama"
+                echo -e "${PRIMARY}=========================================${RESET}"
+                echo ""
+                read -p "Pilih tindakan [0-2]: " THEME_ACTION
+
+                case "$THEME_ACTION" in
+                    1)
+                        clear
+                        echo "🖼️ PILIH BENTUK DESAIN LAYOUT:"
+                        echo "1) Minimalist Elegant (Bawaan)"
+                        echo "2) Cyberpunk ASCII Logo"
+                        echo "3) Classic Closed Box"
+                        echo "4) Retro Thick Border"
+                        echo "5) Ultra Clean Light"
+                        echo "6) Modern Future HUD (Baru ✨)"
+                        echo "7) Classic Roman Pillar (Baru ✨)"
+                        echo "8) Hacker Monitor Info (Baru ✨)"
+                        read -p "Pilih [1-8]: " CHOOSE_L
+                        case "$CHOOSE_L" in
+                            1) echo "minimalist" > "$LAYOUT_FILE" ;;
+                            2) echo "cyberpunk" > "$LAYOUT_FILE" ;;
+                            3) echo "box_close" > "$LAYOUT_FILE" ;;
+                            4) echo "retro_thick" > "$LAYOUT_FILE" ;;
+                            5) echo "ultra_clean" > "$LAYOUT_FILE" ;;
+                            6) echo "modern_future" > "$LAYOUT_FILE" ;;
+                            7) echo "classic_roman" > "$LAYOUT_FILE" ;;
+                            8) echo "hacker_monitor" > "$LAYOUT_FILE" ;;
+                        esac
+                        echo "✅ Bentuk layout berhasil disimpan! Memuat ulang..."
+                        sleep 1
+                        exec "$0"
+                        ;;
+                    2)
+                        clear
+                        echo "🎨 PILIH VARIAN WARNA UTAMA:"
+                        echo "--- PILIHAN 1 WARNA (SINGLE) ---"
+                        echo -e "1) \e[36mElectric Cyan\e[0m"
+                        echo -e "2) \e[32mClassic Green\e[0m"
+                        echo -e "3) \e[35mNeon Magenta\e[0m"
+                        echo -e "4) \e[33mLuxury Yellow\e[0m"
+                        echo -e "5) \e[31mFlame Red\e[0m"
+                        echo -e "6) \e[34mDeep Blue\e[0m"
+                        echo "--- PILIHAN KOMBINASI (MIX COLOR) ---"
+                        echo -e "7) \e[36mCyberpunk\e[0m (\e[36mCyan\e[0m x \e[35mMagenta\e[0m) 🔥"
+                        echo -e "8) \e[32mToxic\e[0m (\e[32mGreen\e[0m x \e[33mYellow\e[0m)"
+                        echo -e "9) \e[31mLava\e[0m (\e[31mRed\e[0m x \e[33mYellow\e[0m)"
+                        echo -e "10) \e[34mRoyal\e[0m (\e[34mBlue\e[0m x \e[35mMagenta\e[0m)"
+                        echo -e "11) \e[34mIce Frost\e[0m (\e[34mBlue\e[0m x \e[36mCyan\e[0m)"
+                        echo ""
+                        read -p "Pilih [1-11]: " CHOOSE_C
+                        case "$CHOOSE_C" in
+                            1) echo "cyan" > "$COLOR_FILE" ;;
+                            2) echo "green" > "$COLOR_FILE" ;;
+                            3) echo "magenta" > "$COLOR_FILE" ;;
+                            4) echo "yellow" > "$COLOR_FILE" ;;
+                            5) echo "red" > "$COLOR_FILE" ;;
+                            6) echo "blue" > "$COLOR_FILE" ;;
+                            7) echo "mix_cyber" > "$COLOR_FILE" ;;
+                            8) echo "mix_toxic" > "$COLOR_FILE" ;;
+                            9) echo "mix_lava" > "$COLOR_FILE" ;;
+                            10) echo "mix_royal" > "$COLOR_FILE" ;;
+                            11) echo "mix_ice" > "$COLOR_FILE" ;;
+                        esac
+                        echo "✅ Warna baru berhasil disimpan! Memuat ulang..."
+                        sleep 1
+                        exec "$0"
+                        ;;
+                    0)
+                        # Keluar dari sub-menu dan kembali ke draw_menu utama
+                        break
+                        ;;
+                esac
+            done
+            ;;
+        0)
+            echo -e "${RED}Keluar...${RESET}"
+            break
+            ;;
+        *)
+            echo -e "${RED}❌ Pilihan tidak valid${RESET}"
+            sleep 1
+            ;;
+    esac
+done
