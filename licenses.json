@@ -1,0 +1,61 @@
+{
+  "PRO-001": {
+    "expiry": "2026-12-31",
+    "status": "active",
+    "device": "0C154F8F"
+  },
+
+  "PRO-002": {
+    "expiry": "2026-12-31",
+    "status": "active",
+    "device": "5866CBA5"
+  },
+
+  "PRO-003": {
+    "expiry": "2026-12-31",
+    "status": "active",
+    "device": ""
+  },
+
+  "VIP-001": {
+    "expiry": "lifetime",
+    "status": "active",
+    "device": "0C154F8F"
+  },
+
+  "VIP-002": {
+    "expiry": "lifetime",
+    "status": "active",
+    "device": "5866CBA5"
+  },
+
+  "VIP-003": {
+    "expiry": "lifetime",
+    "status": "active",
+    "device": ""
+  },
+  
+  "TANGGAL": {
+    "expiry": "2026-06-30",
+    "status": "active",
+    "device": ""
+  },
+
+  "BULAN": {
+    "expiry": "31d",
+    "status": "active",
+    "device": ""
+  },
+
+  "LIFETIME": {
+    "expiry": "lifetime",
+    "status": "active",
+    "device": ""
+  },
+
+  "VIP-AC": {
+    "expiry": "lifetime",
+    "status": "revoked",
+    "device": ""
+  }
+}
