@@ -8,7 +8,7 @@
   "PRO-002": {
     "expiry": "2026-12-31",
     "status": "active",
-    "device": "5866CBA5"
+    "device": "25E0264B"
   },
 
   "PRO-003": {
@@ -26,7 +26,7 @@
   "VIP-002": {
     "expiry": "lifetime",
     "status": "active",
-    "device": "5866CBA5"
+    "device": "25E0264B"
   },
 
   "VIP-003": {
